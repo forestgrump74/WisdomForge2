@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A forged metal, carved wood, or combined utensil listed in the Wisdom Forge shop catalog.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["forged-metal", "carved-wood", "sets-boards"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "material": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "dimensions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "weight": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "finish": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "variants": {
+          "type": "array",
+          "description": "Bounded list of up to 8 variant labels."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1200
+        },
+        "careNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "runeMark": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imagePosition": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "svgMotif": {
+          "type": "string",
+          "enum": [
+            "spatula",
+            "ladle",
+            "fork",
+            "spoon",
+            "board",
+            "whisk",
+            "tongs",
+            "skimmer",
+            "spreader",
+            "scraper",
+            "masher",
+            "dipper",
+            "roller",
+            "cleaver",
+            "poker",
+            "saltcellar"
+          ]
+        },
+        "plateTone": {
+          "type": "string",
+          "enum": ["charcoal", "walnut", "oak", "slate"]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "categoryLabel",
+        "price",
+        "stock",
+        "featured",
+        "material",
+        "dimensions",
+        "weight",
+        "finish",
+        "variants",
+        "description",
+        "careNote",
+        "runeMark",
+        "svgMotif",
+        "plateTone"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront configuration for Square payments, sales tax, shipping rates, and confirmation emails.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "contactEmail": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "originLocation": { "type": "string", "maxLength": 120 },
+        "paymentPlatform": {
+          "type": "string",
+          "enum": ["Square", "Shopify Checkout", "Invoice / Local Pickup"]
+        },
+        "taxRatePercent": { "type": "number" },
+        "standardShipping": { "type": "number" },
+        "expressShipping": { "type": "number" },
+        "freeShippingThreshold": { "type": "number" },
+        "allowLocalPickup": { "type": "boolean" },
+        "enableCashOnPickup": { "type": "boolean" },
+        "emailFooterNote": { "type": "string", "maxLength": 800 },
+        "leadTimeNote": { "type": "string", "maxLength": 300 }
+      },
+      "required": [
+        "storeName",
+        "contactEmail",
+        "originLocation",
+        "paymentPlatform",
+        "taxRatePercent",
+        "standardShipping",
+        "expressShipping",
+        "freeShippingThreshold",
+        "allowLocalPickup",
+        "enableCashOnPickup",
+        "emailFooterNote",
+        "leadTimeNote"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Customer order submitted through Square checkout preview. Contains PII; reads restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "shippingAddress": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "cityStatePostal": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "shippingMethod": { "type": "string", "enum": ["standard", "express", "pickup"] },
+        "paymentMethod": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "items": { "type": "array", "description": "Bounded list of up to 25 ordered line items." },
+        "subtotal": { "type": "number" },
+        "shippingCost": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["Confirmed", "Forging", "Shipped", "Delivered"] },
+        "notes": { "type": "string", "maxLength": 600 }
+      },
+      "required": [
+        "id",
+        "userId",
+        "createdAt",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingAddress",
+        "cityStatePostal",
+        "shippingMethod",
+        "paymentMethod",
+        "items",
+        "subtotal",
+        "shippingCost",
+        "taxAmount",
+        "total",
+        "status",
+        "notes"
+      ]
+    },
+    "CustomOrderRequest": {
+      "title": "CustomOrderRequest",
+      "description": "Detailed custom commission request including dimensions, wood/metal selections, and reference image metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "desiredDate": { "type": "string", "maxLength": 30 },
+        "pieceType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "materialCategory": { "type": "string", "enum": ["metal", "wood", "combined"] },
+        "woodTypes": { "type": "array", "description": "Up to 10 selected wood types." },
+        "metalTypes": { "type": "array", "description": "Up to 10 selected metal types." },
+        "unitSystem": { "type": "string", "enum": ["in", "cm"] },
+        "length": { "type": "string", "maxLength": 30 },
+        "width": { "type": "string", "maxLength": 30 },
+        "thickness": { "type": "string", "maxLength": 30 },
+        "finishStyle": { "type": "string", "maxLength": 100 },
+        "handleStyle": { "type": "string", "maxLength": 100 },
+        "engravingText": { "type": "string", "maxLength": 40 },
+        "budgetRange": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "referenceImageNames": { "type": "array", "description": "Up to 4 reference image filenames." },
+        "status": { "type": "string", "enum": ["New", "Quoted", "In Progress", "Completed"] }
+      },
+      "required": [
+        "id",
+        "userId",
+        "createdAt",
+        "name",
+        "email",
+        "phone",
+        "desiredDate",
+        "pieceType",
+        "materialCategory",
+        "woodTypes",
+        "metalTypes",
+        "unitSystem",
+        "length",
+        "width",
+        "thickness",
+        "finishStyle",
+        "handleStyle",
+        "engravingText",
+        "budgetRange",
+        "notes",
+        "referenceImageNames",
+        "status"
+      ]
+    },
+    "GeneralInquiry": {
+      "title": "GeneralInquiry",
+      "description": "General contact message submitted from the Contact page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["id", "createdAt", "name", "email", "subject", "message"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server/console-managed admin role marker keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "Product" },
+      "description": "Public storefront product catalog; editable only by verified admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "StoreSettings" },
+      "description": "Public store configuration document at /settings/store; editable only by verified admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "OrderRecord" },
+      "description": "Customer orders containing PII; creatable at checkout, readable only by owner or verified admin."
+    },
+    "/customRequests/{requestId}": {
+      "schema": { "$ref": "CustomOrderRequest" },
+      "description": "Custom-order requests containing PII; creatable by visitors, readable only by owner or verified admin."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "GeneralInquiry" },
+      "description": "General inquiries containing PII; creatable by visitors, readable only by verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Admin allowlist records; client writes disabled."
+    }
+  }
+}

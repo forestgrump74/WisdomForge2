@@ -1,0 +1,6 @@
+{
+  "name": "Wisdom Forge",
+  "description": "Hand-forged metal and carved wooden heirloom utensils inspired by Óðinn, featuring a full shop, custom-order studio, and store setup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

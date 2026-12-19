@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #110E0B;
+  --color-timber: #181410;
+  --color-timber-light: #221C16;
+  --color-ash-line: #342B22;
+  --color-parchment: #F2EAE0;
+  --color-stone-muted: #B8AA98;
+  --color-ember: #C98A3C;
+  --color-ember-light: #DDA052;
+  --color-ember-dark: #9B6524;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #110E0B;
+    color: #F2EAE0;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #C98A3C;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #C98A3C;
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle procedural dark charred-oak texture surface */
+.dark-wood-surface {
+  background-color: #16110D;
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 224, 180, 0.018) 0px,
+      rgba(255, 224, 180, 0.018) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      89deg,
+      rgba(0, 0, 0, 0.28) 0px,
+      rgba(0, 0, 0, 0.28) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    radial-gradient(ellipse at 22% 18%, rgba(201, 138, 60, 0.09) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 76%, rgba(92, 62, 34, 0.14) 0%, transparent 58%);
+}
+
+.charred-grain-panel {
+  background-color: #1A1510;
+  background-image:
+    repeating-linear-gradient(
+      178deg,
+      rgba(255, 220, 170, 0.015) 0px,
+      rgba(255, 220, 170, 0.015) 1px,
+      transparent 1px,
+      transparent 11px
+    ),
+    repeating-linear-gradient(
+      181deg,
+      rgba(0, 0, 0, 0.22) 0px,
+      rgba(0, 0, 0, 0.22) 2px,
+      transparent 2px,
+      transparent 22px
+    );
+}
+
+.rune-hairline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rune-hairline::before,
+.rune-hairline::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 138, 60, 0.42),
+    transparent
+  );
+}
+
+.animate-settle {
+  animation: settle-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-settle {
+    animation: none;
+  }
+}

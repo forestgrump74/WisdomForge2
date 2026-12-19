@@ -1,0 +1,266 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'forestgrump74@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'categoryLabel', 'price', 'stock',
+          'featured', 'material', 'dimensions', 'weight', 'finish',
+          'variants', 'description', 'careNote', 'runeMark', 'svgMotif', 'plateTone'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'category', 'categoryLabel', 'price', 'stock',
+          'featured', 'material', 'dimensions', 'weight', 'finish',
+          'variants', 'description', 'careNote', 'runeMark', 'image',
+          'imagePosition', 'svgMotif', 'plateTone'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category in ['forged-metal', 'carved-wood', 'sets-boards']
+        && data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 40
+        && data.price is number && data.price >= 0 && data.price <= 50000
+        && data.stock is int && data.stock >= 0 && data.stock <= 10000
+        && data.featured is bool
+        && data.material is string && data.material.size() >= 2 && data.material.size() <= 140
+        && data.dimensions is string && data.dimensions.size() >= 1 && data.dimensions.size() <= 100
+        && data.weight is string && data.weight.size() >= 1 && data.weight.size() <= 60
+        && data.finish is string && data.finish.size() >= 1 && data.finish.size() <= 100
+        && data.variants is list && data.variants.size() >= 1 && data.variants.size() <= 8 && data.variants[0] is string && data.variants[0].size() <= 60
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 1200
+        && data.careNote is string && data.careNote.size() <= 600
+        && data.runeMark is string && data.runeMark.size() <= 8
+        && (!('image' in data) || (data.image is string && data.image.size() <= 300))
+        && (!('imagePosition' in data) || (data.imagePosition is string && data.imagePosition.size() <= 40))
+        && data.svgMotif in [
+          'spatula', 'ladle', 'fork', 'spoon', 'board', 'whisk', 'tongs',
+          'skimmer', 'spreader', 'scraper', 'masher', 'dipper', 'roller',
+          'cleaver', 'poker', 'saltcellar'
+        ]
+        && data.plateTone in ['charcoal', 'walnut', 'oak', 'slate'];
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+          'storeName', 'contactEmail', 'originLocation', 'paymentPlatform',
+          'taxRatePercent', 'standardShipping', 'expressShipping',
+          'freeShippingThreshold', 'allowLocalPickup', 'enableCashOnPickup',
+          'emailFooterNote', 'leadTimeNote'
+        ])
+        && data.keys().hasOnly([
+          'storeName', 'contactEmail', 'originLocation', 'paymentPlatform',
+          'taxRatePercent', 'standardShipping', 'expressShipping',
+          'freeShippingThreshold', 'allowLocalPickup', 'enableCashOnPickup',
+          'emailFooterNote', 'leadTimeNote'
+        ])
+        && data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80
+        && data.contactEmail is string && data.contactEmail.size() >= 3 && data.contactEmail.size() <= 120
+        && data.originLocation is string && data.originLocation.size() <= 120
+        && data.paymentPlatform in ['Square', 'Shopify Checkout', 'Invoice / Local Pickup']
+        && data.taxRatePercent is number && data.taxRatePercent >= 0 && data.taxRatePercent <= 25
+        && data.standardShipping is number && data.standardShipping >= 0 && data.standardShipping <= 500
+        && data.expressShipping is number && data.expressShipping >= 0 && data.expressShipping <= 1000
+        && data.freeShippingThreshold is number && data.freeShippingThreshold >= 0 && data.freeShippingThreshold <= 5000
+        && data.allowLocalPickup is bool
+        && data.enableCashOnPickup is bool
+        && data.emailFooterNote is string && data.emailFooterNote.size() <= 800
+        && data.leadTimeNote is string && data.leadTimeNote.size() <= 300;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'createdAt', 'customerName', 'customerEmail',
+          'customerPhone', 'shippingAddress', 'cityStatePostal',
+          'shippingMethod', 'paymentMethod', 'items', 'subtotal',
+          'shippingCost', 'taxAmount', 'total', 'status', 'notes'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'createdAt', 'customerName', 'customerEmail',
+          'customerPhone', 'shippingAddress', 'cityStatePostal',
+          'shippingMethod', 'paymentMethod', 'items', 'subtotal',
+          'shippingCost', 'taxAmount', 'total', 'status', 'notes'
+        ])
+        && isValidId(data.id)
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.createdAt is timestamp
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 160
+        && data.customerPhone is string && data.customerPhone.size() <= 40
+        && data.shippingAddress is string && data.shippingAddress.size() >= 1 && data.shippingAddress.size() <= 240
+        && data.cityStatePostal is string && data.cityStatePostal.size() >= 1 && data.cityStatePostal.size() <= 160
+        && data.shippingMethod in ['standard', 'express', 'pickup']
+        && data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 100
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 25 && data.items[0] is map
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 100000
+        && data.shippingCost is number && data.shippingCost >= 0 && data.shippingCost <= 5000
+        && data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 25000
+        && data.total is number && data.total >= 0 && data.total <= 130000
+        && data.status in ['Confirmed', 'Forging', 'Shipped', 'Delivered']
+        && data.notes is string && data.notes.size() <= 600;
+    }
+
+    function isValidCustomRequest(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'createdAt', 'name', 'email', 'phone',
+          'desiredDate', 'pieceType', 'materialCategory', 'woodTypes',
+          'metalTypes', 'unitSystem', 'length', 'width', 'thickness',
+          'finishStyle', 'handleStyle', 'engravingText', 'budgetRange',
+          'notes', 'referenceImageNames', 'status'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'createdAt', 'name', 'email', 'phone',
+          'desiredDate', 'pieceType', 'materialCategory', 'woodTypes',
+          'metalTypes', 'unitSystem', 'length', 'width', 'thickness',
+          'finishStyle', 'handleStyle', 'engravingText', 'budgetRange',
+          'notes', 'referenceImageNames', 'status'
+        ])
+        && isValidId(data.id)
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.createdAt is timestamp
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.desiredDate is string && data.desiredDate.size() <= 30
+        && data.pieceType is string && data.pieceType.size() >= 1 && data.pieceType.size() <= 100
+        && data.materialCategory in ['metal', 'wood', 'combined']
+        && data.woodTypes is list && data.woodTypes.size() <= 10 && (data.woodTypes.size() == 0 || data.woodTypes[0] is string)
+        && data.metalTypes is list && data.metalTypes.size() <= 10 && (data.metalTypes.size() == 0 || data.metalTypes[0] is string)
+        && data.unitSystem in ['in', 'cm']
+        && data.length is string && data.length.size() <= 30
+        && data.width is string && data.width.size() <= 30
+        && data.thickness is string && data.thickness.size() <= 30
+        && data.finishStyle is string && data.finishStyle.size() <= 100
+        && data.handleStyle is string && data.handleStyle.size() <= 100
+        && data.engravingText is string && data.engravingText.size() <= 40
+        && data.budgetRange is string && data.budgetRange.size() <= 60
+        && data.notes is string && data.notes.size() >= 1 && data.notes.size() <= 2000
+        && data.referenceImageNames is list && data.referenceImageNames.size() <= 4 && (data.referenceImageNames.size() == 0 || data.referenceImageNames[0] is string)
+        && data.status in ['New', 'Quoted', 'In Progress', 'Completed'];
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['id', 'createdAt', 'name', 'email', 'subject', 'message'])
+        && data.keys().hasOnly(['id', 'createdAt', 'name', 'email', 'subject', 'message'])
+        && isValidId(data.id)
+        && data.createdAt is timestamp
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.subject is string && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000;
+    }
+
+    // Connection check document (read-only health probe)
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    // Admin role registry (console-managed only; prevents self-promotion)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // Public catalog
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) && incoming().id == productId;
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Public store settings doc (/settings/store)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'store';
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(settingId) && settingId == 'store' && isValidStoreSettings(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && settingId == 'store' && isValidStoreSettings(incoming());
+      allow delete: if false;
+    }
+
+    // Customer orders (contains PII)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == orderId
+        && incoming().status == 'Confirmed'
+        && incoming().createdAt == request.time
+        && ((isSignedIn() && incoming().userId == request.auth.uid) || (!isSignedIn() && incoming().userId == 'guest'));
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Custom-order requests (contains PII)
+    match /customRequests/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (isVerified() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerified() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(requestId)
+        && isValidCustomRequest(incoming())
+        && incoming().id == requestId
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time
+        && ((isSignedIn() && incoming().userId == request.auth.uid) || (!isSignedIn() && incoming().userId == 'guest'));
+      allow update: if isAdmin()
+        && isValidId(requestId)
+        && isValidCustomRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // General contact inquiries (contains PII)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().id == inquiryId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+  }
+}
